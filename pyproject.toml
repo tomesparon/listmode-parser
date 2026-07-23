@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "listmode-parser"
+version = "0.1.0"
+description = "Dependency-free metadata parser for Siemens listmode raw tail DICOM headers."
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [
+  { name = "Edinburgh Imaging IT" }
+]
+license = { text = "MIT" }
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+[project.scripts]
+listmode-parser = "listmode_parser.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
