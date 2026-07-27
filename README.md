@@ -13,36 +13,50 @@ Tested with Siemens listmode/raw files from:
 - parse explicit VR little-endian DICOM elements
 - expose all parseable top-level tags, not only PatientID
 
+## Install
+
+```powershell
+pip install listmode-parser
+```
+
 ## Library Use
 
 ```python
-from listmode_parser import get_patient_id, read_metadata_dict
+from listmode_parser import build_sidecar, get_patient_id, read_metadata_dict, write_sidecar
 
-patient_id = get_patient_id(r"C:\path\file.ptr")
-metadata = read_metadata_dict(r"C:\path\file.ptd")
+path = r"C:\path\file.ptd"
+
+metadata = read_metadata_dict(path)
+patient_id = get_patient_id(path)
+sidecar_payload = build_sidecar(path)
+sidecar_path = write_sidecar(path)
 
 print(patient_id)
 print(metadata["0010,0020"]["value"])
+print(sidecar_payload["source"]["name"])
+print(sidecar_path)
 ```
 
 ## CLI Use
 
 ```powershell
-python -m listmode_parser C:\path\file.ptr
-python -m listmode_parser C:\path\file.ptd --patient-id
-python -m listmode_parser C:\path\file.ptd --tag 0010,0020
-python -m listmode_parser C:\path\file.ptd --sidecar
-python -m listmode_parser C:\path\file.ptd --sidecar --out C:\metadata\file.ptd.metadata.json
+listmode-parser C:\path\file.ptd --tag 0010,0020
+listmode-parser C:\path\file.ptd --patient-id
+listmode-parser C:\path\file.ptd --json
+listmode-parser C:\path\file.ptd --sidecar
+listmode-parser C:\path\file.ptd --sidecar --out C:\metadata\file.ptd.metadata.json
 ```
 
-When installed as a package:
+The same CLI is available through the module entry point:
 
 ```powershell
-listmode-parser C:\path\file.ptd --json
+python -m listmode_parser C:\path\file.ptr --json
 ```
 
-## Notes
+## Limitations
 
-This is intentionally small and dependency-free. It is not a replacement for a full DICOM toolkit such as pydicom. It focuses on the top-level tail metadata needed from listmode/raw files and skips complex nested sequence contents.
+This is a tail-DICOM metadata reader for Siemens listmode/raw files. It is not a full DICOM parser, reconstruction tool, or anonymisation tool.
 
 Sidecar export writes JSON metadata only. It does not modify or anonymise the source raw file.
+
+Flywheel's `fw-file` can extract some similar metadata, but it does not currently cover CT raw files.
